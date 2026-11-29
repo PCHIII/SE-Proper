@@ -758,11 +758,16 @@ html[data-theme="light"] .theme-toggle:hover { border-color: #a9bf8a; background
 .value-story-dialog-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 17px; padding-top: 14px; border-top: 1px solid #e8eae5; }
 .value-story-dialog-footer > span { display: flex; align-items: center; gap: 6px; color: #7d8675; font-size: 14px; }
 .value-story-dialog-footer > span svg { flex: 0 0 auto; color: #75974d; }
-html[data-theme="dark"] .value-story-card { border-color: #44533a; background: linear-gradient(145deg, #292f27, #242a24); }
+html[data-theme="dark"] .value-story-card {
+  border-color: #829e54;
+  background: linear-gradient(145deg, #3b512b, #273524);
+  box-shadow: 0 0 20px #b9fa3624;
+}
 html[data-theme="dark"] .value-story-card .callout-icon, html[data-theme="dark"] .value-story-context-icon { color: #c1f653; background: #343d2b; }
 html[data-theme="dark"] .value-story-card h3, html[data-theme="dark"] .story-outline-section h3 { color: #e1e9d8; }
-html[data-theme="dark"] .value-story-card > p, html[data-theme="dark"] .value-story-preview-note p { color: #b0b8a8; }
-html[data-theme="dark"] .value-story-card-label { color: #c1d99e; }
+html[data-theme="dark"] .value-story-card > p { color: #c6d2bd; }
+html[data-theme="dark"] .value-story-preview-note p { color: #b0b8a8; }
+html[data-theme="dark"] .value-story-card-label { color: #d0f5a0; }
 html[data-theme="dark"] .value-story-dialog .preview-dialog-top h2 { color: #e7eae6; }
 html[data-theme="dark"] .value-story-context, html[data-theme="dark"] .value-story-preview-note { border-color: #3e473b; background: #242a23; }
 html[data-theme="dark"] .value-story-context strong { color: #e1e6dd; }
@@ -786,11 +791,9 @@ html[data-theme="dark"] .value-story-dialog-footer { border-top-color: #3c443f; 
 }
 
 @media (max-width: 640px) {
-  .case-card { padding: 19px 16px 15px; text-align: center; }
-  .case-card-top { justify-content: center; flex-wrap: wrap; gap: 7px 10px; }
+  .case-card { padding: 19px 16px 15px; }
+  .case-card-top, .case-card-footer { justify-content: flex-start; flex-wrap: wrap; gap: 7px 10px; }
   .case-card h3 { max-width: 100%; margin-top: 15px; }
-  .case-summary { text-align: center; }
-  .tag-row { justify-content: center; }
 }
 
 @media (max-width: 640px) {
