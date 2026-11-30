@@ -1,4 +1,5 @@
 import { demoPortraits } from './demoPortraits'
+import aiAgentFindingsImage from './resources/enterprise-ai-agent-findings.jpeg'
 
 export type Resource = {
   id: string
@@ -8,6 +9,13 @@ export type Resource = {
   description: string
   contents?: string
   file?: File
+  image?: {
+    url: string
+    alt: string
+    width: number
+    height: number
+    transcript: string[]
+  }
 }
 
 export type DemoMoment = {
@@ -37,6 +45,16 @@ export type LeadershipStory = {
   challenge: string
   solution: string
   outcome: string
+}
+
+export type PresenterTrack = {
+  duration: string
+  steps: {
+    title: string
+    cue?: string
+    resourceId?: string
+    paragraphs: string[]
+  }[]
 }
 
 export type Contribution = {
@@ -76,12 +94,77 @@ export type UseCase = {
   demo?: DemoArtifact
   sources?: LinkedSource[]
   leadershipStory?: LeadershipStory
+  presenterTrack?: PresenterTrack
   contributions: Contribution[]
 }
 
 const resource = (name: string, kind: string, size: string, description: string, contents: string): Resource => ({
   id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'), name, kind, size, description, contents,
 })
+
+const aiAgentFindings: Resource = {
+  id: 'enterprise-ai-agent-findings',
+  name: 'enterprise-ai-agent-findings.jpeg',
+  kind: 'JPEG',
+  size: '124 KB',
+  description: 'Enterprise AI agent findings and their potential impact, as captured in the supplied assessment artifact.',
+  image: {
+    url: aiAgentFindingsImage,
+    alt: 'Table of 14 enterprise AI agent findings and their primary risk impacts.',
+    width: 1280,
+    height: 599,
+    transcript: [
+      'AI agents missing a description — Cannot calculate intent',
+      'Orphan agents (no active owner) — Abandoned execution',
+      'Secrets stored as plaintext environment variables — Credential leakage',
+      'Agents without prompt-attack guardrails — Prompt injection risk',
+      'Weak content moderation safety setting — Toxic or unsafe output',
+      'Agents with no authentication enabled — Unauthorized access',
+      'AI agents without guardrails (General/AWS) — Unconstrained behavior',
+      'Agents with disabled UserInput setting — Unmonitored actions',
+      'Agents with unrestricted internet access — Data exfiltration or server-side request forgery (SSRF)',
+      'Agents performing write actions without confirmation — Destructive writes',
+      'Agents running on unapproved LLM models — Shadow AI or compliance risk',
+      'Inactive tools and topics connected — Overprivileged scope',
+      'Knowledge base sync warnings — Hallucination or stale data',
+      'Maker’s delegated permissions configured — Privilege escalation',
+    ],
+  },
+}
+
+const aiAgentPresenterTrack: PresenterTrack = {
+  duration: '3 minutes',
+  steps: [
+    {
+      title: 'Open with the exposed agent',
+      paragraphs: [
+        'Imagine a support team launches an AI agent for a pilot. The pilot ends, the team moves on, and the public support URL stays live. In this demo, the URL still routes to the agent, anyone can invoke it without signing in, and prompt-attack protections are missing. What can someone on the internet cause this agent to do?',
+      ],
+    },
+    {
+      title: 'Reveal the enterprise findings',
+      cue: 'Show the findings image. Point out the rows for no authentication, missing prompt-attack guardrails, write actions without confirmation, and orphan agents.',
+      resourceId: aiAgentFindings.id,
+      paragraphs: [
+        'This is the findings artifact from the enterprise assessment. It gives us the controls to check against the pilot. In our scenario, we trace the public route to the deployed agent, then follow its identity to the ticketing connector. It can update support tickets without approval, and the agent has no active owner. We’d propose a Critical rating because a public, unauthenticated request can reach an agent with unapproved write access.',
+        'The report also flags plaintext secrets, unrestricted outbound internet access, and delegated maker permissions. Those rows guide the next reviews. We check each deployment for the controls and permissions that actually apply to it.',
+      ],
+    },
+    {
+      title: 'Contain the exposure and govern access',
+      cue: 'Show the existing AI agent access policy and approval workflow.',
+      paragraphs: [
+        'First, restrict who can invoke the agent, pause ticket updates, and assign an active owner. If the team still needs the agent, enable prompt-attack protections and give it a dedicated identity with access limited to its approved purpose. Let the ticketing owner approve the write scope, require confirmation before an update, and set a date to review or revoke access. Recheck the route, guardrails, and connector permissions before closing the finding.',
+      ],
+    },
+    {
+      title: 'Close with a discovery question',
+      paragraphs: [
+        'If we assessed your environment today, could you name every agent reachable from the internet, what each one can read or change, and who owns it? We’d start with the public routes and follow them through to the deployed agents, their tools, and their permissions.',
+      ],
+    },
+  ],
+}
 
 const aiAgentAccessBlueprint = `# AI Agent Access Policy & Approval Workflow
 
@@ -140,24 +223,28 @@ Record the agent identity, sponsor, purpose, requested and approved scopes, each
 const sampleUseCases: UseCase[] = [
   {
     id: 'govern-ai-agent-access',
-    title: 'Govern AI agent access with accountable ownership',
-    summary: 'Link every AI agent identity to a responsible person, then gate its tools and data access through least-privilege policies and owner approvals.',
+    title: 'Discover exposed AI agents and govern their access',
+    summary: 'Find an internet-facing support agent with missing guardrails, trace what it can change, and bring its access under accountable ownership and approval.',
     category: 'Identity & Access Management',
-    tags: ['AI Agents', 'IGA', 'Access Policies', 'Approvals'], author: 'Jordan Lee', date: 'Oct 21, 2026', updated: 'Oct 21, 2026',
-    ask: 'An enterprise started piloting AI agents that could call internal APIs and use business data. Security and application owners needed each agent to have a clearly accountable human, access limited to its approved purpose, and an auditable approval process for new permissions.',
-    context: 'Enterprise identity governance · Synthetic AI agent scenario', technologies: 'Identity Governance, non-human identities, access policies, approval workflows',
-    constraints: 'Each agent needs its own identity rather than shared human credentials. Business sponsorship must remain tied to an employee, while access approvals are routed to the owners of the requested applications or data. Permissions should be limited, time-bound, reviewable, and revocable.',
-    solution: 'Register a distinct non-human identity for each agent and link it to an accountable employee sponsor. Define access policies around the agent’s purpose, approved tools and data, allowed actions, risk level, and expiry. Route requests to the owners of the target applications or data, require a business justification, and provision access only after approval. Add periodic owner reviews and revoke access when the agent or its business need ends.',
-    implementation: '1. Inventory the agent and record its purpose, technical identity, business sponsor, and backup contact. 2. Create a policy template that scopes approved applications, data, tools, actions, environment, and assignment duration. 3. Route each request to the relevant application or data owner; require an additional security approver for elevated access. 4. Record the decision and justification, grant only the approved scope, and set an expiry or review date. 5. Reassign sponsorship if the owner leaves, and disable the identity and remove its access when the agent is retired.',
-    outcome: 'The governance pattern makes each agent’s human accountability visible, gives resource owners control over approvals, and creates a reviewable path to limit or remove access.',
+    tags: ['AI Agents', 'Agent Discovery', 'Internet Exposure', 'IGA', 'Access Policies', 'Approvals'], author: 'Jordan Lee', date: 'Oct 21, 2026', updated: 'Nov 30, 2026',
+    ask: 'Security needs to know which agents are reachable from the internet, what they can read or change, and who owns them. In the demo scenario, a retired support pilot remains publicly callable without authentication or prompt-attack guardrails. Its connector can update support tickets without confirmation, and the agent has no active owner.',
+    context: 'Enterprise identity governance · Synthetic support-agent scenario with a supplied findings artifact', technologies: 'API gateway, agent platform, ticketing connector, non-human identities, identity governance, approval workflows',
+    constraints: 'Use read-only configuration and inventory evidence during discovery. Give each retained agent a dedicated identity and an employee sponsor. Route access requests to the application or data owners and make grants time-bound, reviewable, and revocable.',
+    solution: 'Correlate public routes with deployed agents, then verify invocation policy, guardrails, and effective tool permissions. Restrict invocation, pause unapproved writes, and assign an active owner to the exposed agent. Apply prompt-attack protections to retained deployments and use the access policy and approval workflow to scope their tools and data. Record the business justification, require resource-owner approval for grants, and require confirmation for ticket updates.',
+    implementation: 'Start with the gateway and agent inventory. Verify that the route reaches the deployed agent, check sign-in and prompt-attack settings, then trace the execution identity to its enabled connectors and approved actions. Recheck the route and permissions after containment. For a retained agent, record its purpose, identity, sponsor, and backup contact. Route access requests to resource owners and elevated requests to Security. Record approved scope and expiry, review grants periodically, reassign ownership when needed, and revoke access at retirement.',
+    outcome: 'The demo gives Security a repeatable way to identify exposed agents with consequential permissions, assign a remediation owner, and verify that access and tool controls are enforced after remediation.',
     leadershipStory: {
-      challenge: 'The demo starts with an AI tool that can ask to use company data, but nobody is listed as responsible for it.',
-      solution: 'A named employee takes responsibility for what the tool is meant to do. The teams that own the apps and data decide what it can use and for how long.',
-      outcome: 'Security leaders can see who approved access, what they granted, and when it ends. They can review or remove that access as needs change.',
+      challenge: 'A support pilot stays online after the project ends. Anyone can call the agent, it can change support tickets without approval, and nobody is listed as responsible for it.',
+      solution: 'Trace the public route to the agent and its ticketing permissions. Restrict who can call it, pause writes, and assign a named owner. Let the teams that own the apps and data approve what it can use and for how long.',
+      outcome: 'The demo shows how Security can verify that the exposure was contained and see who owns, approves, and reviews any access the agent keeps.',
     },
-    lessons: 'Keep the business sponsor who owns the agent’s purpose distinct from the application or data owner who approves access to that resource. Linking an agent to a person establishes accountability; it should not make the agent inherit that person’s credentials or permissions.',
-    reusable: 'For each agent, capture its unique identity, accountable human sponsor, business purpose, approved tools and data, allowed actions, resource owners, approval record, access expiry, review date, and retirement owner.',
-    resources: [resource('ai-agent-access-policy-and-approval-workflow.md', 'Markdown', '4 KB', 'Example access policy, owner approval route, sample decision, and audit checklist.', aiAgentAccessBlueprint)],
+    lessons: 'Verify public reachability, authentication, prompt protections, and confirmation for writes individually. The business sponsor owns the agent’s purpose, and application or data owners approve the agent’s own access to their resources.',
+    reusable: 'For each agent, record its public route and invocation policy, guardrails, unique identity, sponsor, business purpose, tools and effective permissions, resource owners, approval record, expiry, review date, and retirement owner.',
+    resources: [
+      aiAgentFindings,
+      resource('ai-agent-access-policy-and-approval-workflow.md', 'Markdown', '4 KB', 'Example access policy, owner approval route, sample decision, and audit checklist.', aiAgentAccessBlueprint),
+    ],
+    presenterTrack: aiAgentPresenterTrack,
     demo: {
       title: 'Assigning an owner to a discovered AI agent',
       provider: 'Zoom meeting',

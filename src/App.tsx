@@ -6,7 +6,7 @@ import Avatar from './Avatar'
 import { demoPortraits } from './demoPortraits'
 import { createShadowState, shadowReducer } from './shadowEvents'
 import { useEffect, useMemo, useReducer, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { categories, contributionTypes, initialUseCases, validationStatuses, type Contribution, type DemoArtifact, type LinkedSource, type Resource, type UseCase } from './data'
+import { categories, contributionTypes, initialUseCases, validationStatuses, type Contribution, type DemoArtifact, type LinkedSource, type PresenterTrack, type Resource, type UseCase } from './data'
 
 type Route = { page: 'home' | 'about' | 'explore' | 'dashboard' | 'shadow' | 'create' | 'detail' | 'contribute' | 'zen' | 'apps'; id?: string; query?: string }
 
@@ -573,6 +573,7 @@ function DetailPage({ item, navigate }: { item: UseCase; navigate: (path: string
     <div className="detail-layout"><div className="detail-main-column">
       <InfoSection eyebrow="THE CUSTOMER ASK" title="The challenge"><p>{item.ask}</p>{item.context && item.context !== 'Not specified' && <div className="context-line"><span>CONTEXT</span>{item.context}</div>}</InfoSection>
       <InfoSection eyebrow="THE APPROACH" title="Solution overview"><p>{item.solution}</p>{item.outcome !== 'Not specified' && <div className="outcome-box"><span className="outcome-check">✓</span><div><strong>Outcome</strong><p>{item.outcome}</p></div></div>}</InfoSection>
+      {item.presenterTrack && <PresenterTrackSection track={item.presenterTrack} resources={item.resources} />}
       {item.sources && item.sources.length > 0 && <InfoSection eyebrow="MEETING CONTEXT" title="Linked sample meetings"><LinkedSourceList sources={item.sources} /></InfoSection>}
       {item.demo && <DemoEvidence demo={item.demo} />}
       <InfoSection eyebrow="HOW IT WORKS" title="Implementation notes"><p>{item.implementation}</p><div className="implementation-grid"><div><span>TECHNOLOGIES</span><p>{item.technologies}</p></div><div><span>CONSTRAINTS</span><p>{item.constraints}</p></div></div></InfoSection>
@@ -613,6 +614,32 @@ function InfoSection({ eyebrow, title, children }: { eyebrow: string; title: str
   return <section className="info-section"><div className="detail-section-heading"><div><div className="eyebrow eyebrow-quiet">{eyebrow}</div><h2>{title}</h2></div></div><div className="info-body">{children}</div></section>
 }
 
+function PresenterTrackSection({ track, resources }: { track: PresenterTrack; resources: Resource[] }) {
+  return <InfoSection eyebrow={track.duration} title="Customer talk track">
+    <ol className="presenter-track">
+      {track.steps.map((step) => {
+        const resource = resources.find((item) => item.id === step.resourceId)
+        const image = resource?.image
+        return <li key={step.title}>
+          <h3>{step.title}</h3>
+          {step.cue && <p className="presenter-cue">{step.cue}</p>}
+          {image && <figure className="presenter-evidence">
+            <img src={image.url} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+            <figcaption>
+              <a href={image.url} target="_blank" rel="noreferrer">Open full-size findings image</a>
+              <details>
+                <summary>Read the findings as text</summary>
+                <ul>{image.transcript.map((finding) => <li key={finding}>{finding}</li>)}</ul>
+              </details>
+            </figcaption>
+          </figure>}
+          {step.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        </li>
+      })}
+    </ol>
+  </InfoSection>
+}
+
 function DemoEvidence({ demo }: { demo: DemoArtifact }) {
   return <section className="demo-evidence">
     <div className="demo-evidence-heading"><span className="section-icon"><Icon name="video" size={18} /></span><div><div className="eyebrow eyebrow-quiet">DEMO ATTACHED TO THIS USE CASE</div><h2>Recording &amp; meeting insights</h2></div></div>
@@ -633,7 +660,14 @@ function ContributionCard({ contribution }: { contribution: Contribution }) {
 }
 
 function ResourceRow({ resource }: { resource: Resource }) {
-  return <div className="resource-row"><span className="resource-file-icon"><Icon name="file" size={17} /></span><div className="resource-info"><strong title={resource.name}>{resource.name}</strong><span>{resource.kind} <i>·</i> {resource.size}</span><small>{resource.description}</small></div><button className="download-button" aria-label={`Download ${resource.name}`} title="Download sample file" onClick={() => downloadResource(resource)}><Icon name="download" size={16} /></button></div>
+  const label = `Download ${resource.name}`
+  return <div className="resource-row">
+    <span className="resource-file-icon"><Icon name="file" size={17} /></span>
+    <div className="resource-info"><strong title={resource.name}>{resource.name}</strong><span>{resource.kind} <i>·</i> {resource.size}</span><small>{resource.description}</small></div>
+    {resource.image
+      ? <a className="download-button" aria-label={label} title={label} href={resource.image.url} download={resource.name}><Icon name="download" size={16} /></a>
+      : <button className="download-button" aria-label={label} title="Download sample file" onClick={() => downloadResource(resource)}><Icon name="download" size={16} /></button>}
+  </div>
 }
 
 function UseCaseForm({ initialRequest, onCancel, onSubmit }: { initialRequest?: HelpRequest | null; onCancel: () => void; onSubmit: (values: Record<string, string>, files: File[]) => void }) {

@@ -18,27 +18,27 @@ type BusinessValueExample = {
 
 export const businessValueExamples: Partial<Record<string, BusinessValueExample>> = {
   'govern-ai-agent-access': {
-    measure: 'Check whether an access reviewer can find the owner, approval, granted scope, and expiry for a sample AI tool.',
+    measure: 'Verify that anonymous invocation is blocked and unapproved ticket writes are disabled. For retained access, locate the owner, approved scope, and expiry.',
     audiences: {
       'Executive Sponsor': {
-        solution: 'Every AI tool gets a named employee responsible for its purpose. The teams that own the apps and data decide what the tool can use.',
-        outcome: 'Leadership can see who is accountable for each tool and which access would need review before expanding the pilot.',
+        solution: 'Find the agents someone can reach online, put the ones that can change business records first, and assign a named person to own each fix.',
+        outcome: 'Leadership can see which exposures were closed, who is accountable, and which permissions still need review.',
       },
       'Security & Compliance Reviewer': {
-        solution: 'Each AI tool has its own identity. The data or app owner approves only the access it needs and sets an expiry.',
-        outcome: 'Security can review who approved access, what they granted, and when it ends, then remove access if the tool’s purpose changes.',
+        solution: 'Link the public route to the agent and review authentication, guardrails, and effective connector permissions. Give retained agents dedicated identities, named owners, and time-limited access approved by resource owners.',
+        outcome: 'Security can verify that anonymous calls and unapproved writes are blocked, then review the owner, decision, and expiry for retained access.',
       },
       'Technical Evaluator': {
-        solution: 'Give the agent its own identity and link it to an employee sponsor. Route each request for a tool or data source to its owner and grant only the approved permissions.',
-        outcome: 'We can walk through a request and verify the identity, approved permissions, and expiry on the resulting grant.',
+        solution: 'Follow the gateway route to the agent and its execution identity. Check the effective ticketing permissions, restrict invocation, and pause writes until confirmation is enforced.',
+        outcome: 'In the demo, use configuration evidence to verify the route policy and connector scope before and after containment.',
       },
       'Business Process Owner': {
-        solution: 'The person sponsoring the AI tool explains what it needs. Each app or data owner decides what access to grant and for how long.',
-        outcome: 'The team can follow a sample request from submission through approval and check that it reached the right owner.',
+        solution: 'Support Operations takes ownership of the agent and decides whether it is still needed. The ticketing owner approves which updates it may make and how long the access lasts.',
+        outcome: 'The team can see who is responsible for the agent, who approved its access, and when it comes up for review.',
       },
       'Day-to-Day User': {
-        solution: 'If the AI tool needs to use an app or data source, submit a request that explains what it needs and why.',
-        outcome: 'You can see what access was approved and when you’ll need to request it again.',
+        solution: 'Sign in to use the approved support agent. If it needs to change a ticket, confirm the update first.',
+        outcome: 'You can review the proposed change before it applies and know who to contact about the tool.',
       },
     },
   },

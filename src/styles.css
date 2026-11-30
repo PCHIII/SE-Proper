@@ -709,6 +709,19 @@ html[data-theme="light"] .theme-toggle:hover { border-color: #a9bf8a; background
   .hero-search .button { font-size: 0; }
 }
 
+.presenter-track { margin: 0; padding-left: 24px; color: var(--ink); }
+.presenter-track > li + li { margin-top: 18px; }
+.presenter-track h3 { margin: 0; font: 750 16px/1.4 'Manrope', sans-serif; }
+.presenter-track p { margin: 6px 0 0; font-size: 15px; line-height: 1.6; }
+.presenter-track .presenter-cue { font-style: italic; }
+.presenter-evidence { margin: 10px 0; }
+.presenter-evidence img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 7px; }
+.presenter-evidence figcaption { display: grid; gap: 5px; margin-top: 7px; font-size: 14px; line-height: 1.5; }
+.presenter-evidence a { justify-self: start; color: inherit; }
+.presenter-evidence summary { width: fit-content; cursor: pointer; }
+.presenter-evidence summary:focus-visible { outline: 3px solid #aaa1eb; outline-offset: 2px; }
+.presenter-evidence ul { margin: 5px 0 0; padding-left: 20px; }
+
 .value-story-card { padding: 15px; border: 1px solid #dfe8d2; border-radius: 10px; background: linear-gradient(145deg, #fbfdf8, #f3f7ee); }
 .value-story-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .value-story-card .callout-icon { margin: 0; color: #597d35; background: #e8f1dc; }
